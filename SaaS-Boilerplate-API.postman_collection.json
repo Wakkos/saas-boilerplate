@@ -1,0 +1,420 @@
+{
+	"info": {
+		"_postman_id": "12345678-1234-5678-9abc-def012345678",
+		"name": "SaaS Boilerplate API",
+		"description": "Collection para testing manual de todos los endpoints del boilerplate SaaS",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"auth": {
+		"type": "apikey",
+		"apikey": [
+			{
+				"key": "key",
+				"value": "Auth",
+				"type": "string"
+			},
+			{
+				"key": "value",
+				"value": "{{API_KEY}}",
+				"type": "string"
+			}
+		]
+	},
+	"variable": [
+		{
+			"key": "BASE_URL",
+			"value": "http://localhost:8000",
+			"type": "string"
+		},
+		{
+			"key": "API_KEY",
+			"value": "YOUR_API_KEY_HERE",
+			"type": "string"
+		},
+		{
+			"key": "JWT_TOKEN",
+			"value": "",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "1. Authentication",
+			"item": [
+				{
+					"name": "Register User",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Test que el endpoint funciona correctamente",
+									"pm.test(\"Status code is 200 or 201\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+									"});",
+									"",
+									"pm.test(\"Response has required fields\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('status');",
+									"    pm.expect(jsonData).to.have.property('results');",
+									"});",
+									"",
+									"pm.test(\"Response indicates success\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.status).to.eql(200);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/x-www-form-urlencoded"
+							}
+						],
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": [
+								{
+									"key": "name_user",
+									"value": "Test User",
+									"type": "text"
+								},
+								{
+									"key": "lastname_user",
+									"value": "Testing",
+									"type": "text"
+								},
+								{
+									"key": "email_user",
+									"value": "test@example.com",
+									"type": "text"
+								},
+								{
+									"key": "password_user",
+									"value": "testpassword123",
+									"type": "text"
+								},
+								{
+									"key": "role_user",
+									"value": "user",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/users?register=true",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"users"
+							],
+							"query": [
+								{
+									"key": "register",
+									"value": "true"
+								}
+							]
+						},
+						"description": "Endpoint para registrar un nuevo usuario en el sistema.\n\n**Campos requeridos:**\n- name_user: Nombre del usuario\n- lastname_user: Apellido del usuario  \n- email_user: Email único del usuario\n- password_user: Contraseña (será hasheada)\n- role_user: Rol del usuario (user, admin, etc.)\n\n**Respuesta exitosa:**\n- status: 200\n- results: Datos del usuario creado"
+					}
+				},
+				{
+					"name": "Login User",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Test que el login funciona",
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.expect(pm.response.code).to.eql(200);",
+									"});",
+									"",
+									"pm.test(\"Response contains JWT token\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.results).to.have.property('jwt');",
+									"    // Guardar el token para usar en otras requests",
+									"    pm.collectionVariables.set('JWT_TOKEN', jsonData.results.jwt);",
+									"});",
+									"",
+									"pm.test(\"Response contains user data\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.results).to.have.property('id_user');",
+									"    pm.expect(jsonData.results).to.have.property('email_user');",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/x-www-form-urlencoded"
+							}
+						],
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": [
+								{
+									"key": "email_user",
+									"value": "test@example.com",
+									"type": "text"
+								},
+								{
+									"key": "password_user",
+									"value": "testpassword123",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/users?login=true",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"users"
+							],
+							"query": [
+								{
+									"key": "login",
+									"value": "true"
+								}
+							]
+						},
+						"description": "Endpoint para hacer login y obtener JWT token.\n\n**Campos requeridos:**\n- email_user: Email del usuario\n- password_user: Contraseña\n\n**Respuesta exitosa:**\n- status: 200\n- results: Datos del usuario + JWT token"
+					}
+				}
+			],
+			"description": "Endpoints relacionados con autenticación de usuarios"
+		},
+		{
+			"name": "2. User Management",
+			"item": [
+				{
+					"name": "Update Profile",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.expect(pm.response.code).to.eql(200);",
+									"});",
+									"",
+									"pm.test(\"Response indicates success\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.status).to.eql(200);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Token",
+								"value": "{{JWT_TOKEN}}",
+								"description": "JWT token from login"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name_user\": \"Updated Name\",\n  \"lastname_user\": \"Updated Lastname\"\n}"
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/users?update_profile=true",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"users"
+							],
+							"query": [
+								{
+									"key": "update_profile",
+									"value": "true"
+								}
+							]
+						},
+						"description": "Actualizar perfil de usuario autenticado.\n\n**Requiere:** Header 'Token' con JWT válido\n\n**Campos opcionales:**\n- name_user: Nombre del usuario\n- lastname_user: Apellido del usuario"
+					}
+				},
+				{
+					"name": "Change Password",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.expect(pm.response.code).to.eql(200);",
+									"});",
+									"",
+									"pm.test(\"Response indicates success\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.status).to.eql(200);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Token",
+								"value": "{{JWT_TOKEN}}",
+								"description": "JWT token from login"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"current_password\": \"testpassword123\",\n  \"new_password\": \"newpassword123\"\n}"
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/users?change_password=true",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"users"
+							],
+							"query": [
+								{
+									"key": "change_password",
+									"value": "true"
+								}
+							]
+						},
+						"description": "Cambiar contraseña del usuario autenticado.\n\n**Requiere:** Header 'Token' con JWT válido\n\n**Campos requeridos:**\n- current_password: Contraseña actual\n- new_password: Nueva contraseña (min 6 chars)"
+					}
+				},
+				{
+					"name": "Logout",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.expect(pm.response.code).to.eql(200);",
+									"});",
+									"",
+									"pm.test(\"Logout successful\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.endpoint).to.eql('logout');",
+									"    // Clear the stored token",
+									"    pm.collectionVariables.set('JWT_TOKEN', '');",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Token",
+								"value": "{{JWT_TOKEN}}",
+								"description": "JWT token to revoke"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/users?logout=true",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"users"
+							],
+							"query": [
+								{
+									"key": "logout",
+									"value": "true"
+								}
+							]
+						},
+						"description": "Cerrar sesión y revocar token JWT.\n\n**Requiere:** Header 'Token' con JWT válido\n\n**Efecto:** Invalida el token en DB, haciendo logout real"
+					}
+				},
+				{
+					"name": "Verify Email",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"token\": \"YOUR_EMAIL_VERIFICATION_TOKEN_HERE\"\n}"
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/users?verify=true",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"users"
+							],
+							"query": [
+								{
+									"key": "verify",
+									"value": "true"
+								}
+							]
+						},
+						"description": "Verificar email con token de verificación.\n\n**No requiere autenticación**\n\n**Campos requeridos:**\n- token: Token de verificación enviado por email"
+					}
+				}
+			],
+			"description": "Endpoints para gestión de usuarios autenticados"
+		},
+		{
+			"name": "3. Health Checks",
+			"item": [
+				{
+					"name": "API Health Check",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								""
+							]
+						},
+						"description": "Check básico para verificar que la API está respondiendo"
+					}
+				}
+			],
+			"description": "Endpoints para verificar el estado de la API"
+		}
+	]
+}
